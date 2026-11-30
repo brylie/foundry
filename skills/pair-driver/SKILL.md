@@ -56,7 +56,7 @@ When the navigator approves the plan, record its verdict. Write the docs pass yo
 ## 5. Review, then the build sign-off
 
 - Fix the navigator's findings in new commits, or explain why a finding is wrong, then report again.
-- When the navigator calls the work clean, record its verdict, and run the required reviewers with the stage `build` the same way. When every one approves, call `mcp__foundry__signoff_request` and end your turn. The person approves the push and the PR **here**, by signing off.
+- When the navigator calls the work clean, record its verdict, and run the required reviewers with the stage `build` the same way: all at once, in parallel, with you applying every finding. When every one approves, call `mcp__foundry__signoff_request` and end your turn. The person approves the push and the PR **here**, by signing off.
 
 ## 6. PR and the ship gates
 

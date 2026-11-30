@@ -61,9 +61,9 @@ Foundry needs to know where each kind of documentation lives, because the plan l
 
 | Kind | Written | Looked for, when `foundry.yaml` doesn't say |
 |---|---|---|
-| `requirements` | In the plan loop, by the product owner | `docs/product`, `docs/requirements`, `docs/prd` |
-| `specifications` | In the plan loop, by the product owner and architecture | `docs/design`, `docs/specs`, `docs/specifications`, `docs/spec` |
-| `decisions` | In the plan loop, by architecture | `docs/adr`, `docs/decisions` |
+| `requirements` | In the plan loop, by the oversight agent; the product owner reviews them | `docs/product`, `docs/requirements`, `docs/prd` |
+| `specifications` | In the plan loop, by the oversight agent; the product owner and architecture review them | `docs/design`, `docs/specs`, `docs/specifications`, `docs/spec` |
+| `decisions` | In the plan loop, by the oversight agent; architecture reviews them | `docs/adr`, `docs/decisions` |
 | `user_docs` | In the build loop, with the code | `README.md`, `CHANGELOG.md`, `docs/guide`, `docs/learn`, `docs/modules`, `docs/user`, `docs/manual`, `docs/reference` |
 
 For the first three kinds, the first folder that exists wins; with none, the batch starts the first one listed. For user docs, every one that exists counts.

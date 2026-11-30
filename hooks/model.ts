@@ -308,7 +308,7 @@ export function requestSignoff(batch: Batch, summary: string, now: number): Move
   if (missing.length > 0) {
     return {
       batch,
-      error: `Every reviewer must approve before sign-off. Not yet: ${missing.join(', ')}. Address their findings and review again, or raise a conflict.`,
+      error: `Every reviewer must approve before sign-off. Not yet: ${missing.join(', ')}. Apply their findings yourself and re-run them in parallel, or raise a conflict.`,
     }
   }
 
@@ -552,7 +552,7 @@ export function decide(batch: Batch, decision: Decision, now: number): Move {
     case 'compromise':
       return told(
         { ...batch, waiting: undefined },
-        'The person will write a compromise in the chat. Wait for it, apply it, then the reviewers in the conflict review again.',
+        'The person will write a compromise in the chat. Wait for it, apply it yourself, then re-run the reviewers in the conflict, in parallel.',
       )
     case 'acknowledge':
       return { batch: log({ ...batch, waiting: undefined }, now, 'The person acknowledged the restored state.') }
