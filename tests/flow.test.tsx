@@ -1195,7 +1195,7 @@ test('a sync says when its retry fails again or GitHub cannot be read, and only 
   expect(hub.state(12)?.stage).toBe('build')
 })
 
-test('docs come first: the plan loop writes requirements and specs, and a reviewer sub-agent never edits code', async ($, on) => {
+test('docs come first: the oversight agent writes requirements and specs, and a reviewer sub-agent never edits', async ($, on) => {
   const { ran } = engine(on)
   // Two sub-agents run in this session: a Foundry reviewer and the oversight agent's general helper.
   on('agent.list', () => ({
@@ -1206,11 +1206,14 @@ test('docs come first: the plan loop writes requirements and specs, and a review
   }))
   await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
   const started = await $.tool.call({ tool: 'mcp__foundry__batch_start', title: 'T', issues: [12] })
-  // No doc folders exist in the checkout here, so the usual ones are where the authors start them.
+  // No doc folders exist in the checkout here, so the usual ones are where the oversight agent starts them.
   expect(String(started.result)).toContain('Docs: requirements docs/product; specifications docs/design; decisions docs/adr')
 
   const prd = { tool: 'Write', file_path: '/repo/docs/product/slots.md', content: '# Slots' } as const
-  expect((await $.tool.call({ ...prd, agentId: 'po-1' })).deny).toBeUndefined()
+  // One agent edits: the oversight agent writes the plan-loop docs; the product owner only reviews them.
+  expect((await $.tool.call(prd)).deny).toBeUndefined()
+  expect((await $.tool.call({ ...prd, agentId: 'po-1' })).deny).toContain("doesn't edit")
+  expect((await $.tool.call({ tool: 'Bash', command: 'printf x >> docs/product/slots.md', agentId: 'po-1' })).deny).toContain("doesn't edit")
   expect((await $.tool.call({ tool: 'Write', file_path: '/repo/src/slot.rs', content: 'x', agentId: 'po-1' })).deny).toContain("doesn't edit")
   expect((await $.tool.call({ tool: 'Bash', command: 'git commit -am docs', agentId: 'po-1' })).deny).toContain("doesn't commit")
   expect((await $.tool.call({ tool: 'Bash', command: 'printf x > src/slot.rs', agentId: 'po-1' })).deny).toContain("doesn't edit")
@@ -1218,7 +1221,7 @@ test('docs come first: the plan loop writes requirements and specs, and a review
   expect((await $.tool.call({ tool: 'Write', file_path: '/repo/src/slot.rs', content: 'x', agentId: 'gp-1' })).deny).toContain('no approved plan')
   expect(ran).toEqual([])
 
-  // After the plan sign-off the reviewer goes back to reading only.
+  // After the plan sign-off the reviewer still only reads.
   await approveAll($)
   await $.tool.call({ tool: 'mcp__foundry__signoff_request', summary: 'plan and docs' })
   await $.command.run({ command: 'foundry', args: 'approve', origin: { kind: 'composer' }, presentation: SHOWN })
@@ -1239,7 +1242,7 @@ test('a link inside a doc folder, or a shell target the guard cannot place, carr
   const throughLink = { tool: 'Write', file_path: '/repo/docs/product/code/slot.rs', content: 'x' } as const
   expect((await $.tool.call({ ...throughLink, agentId: 'po-1' })).deny).toContain("doesn't edit")
   expect((await $.tool.call(throughLink)).deny).toContain('no approved plan')
-  expect((await $.tool.call({ tool: 'Write', file_path: '/repo/docs/product/slots.md', content: '# Slots', agentId: 'po-1' })).deny).toBeUndefined()
+  expect((await $.tool.call({ tool: 'Write', file_path: '/repo/docs/product/slots.md', content: '# Slots' })).deny).toBeUndefined()
 
   expect((await $.tool.call({ tool: 'Bash', command: 'printf x > "$PWD/src/a.ts"' })).deny).toContain('no approved plan')
   expect((await $.tool.call({ tool: 'Bash', command: 'printf x > "$OUT/a.ts"' })).deny).toContain("can't place")
@@ -1258,13 +1261,14 @@ test('a doc folder that is itself a link still takes its plan-loop edits, by Edi
   await $.tool.call({ tool: 'mcp__foundry__batch_start', title: 'T', issues: [12] })
 
   const prd = { tool: 'Write', file_path: '/repo/docs/product/slots.md', content: '# Slots' } as const
-  expect((await $.tool.call({ ...prd, agentId: 'po-1' })).deny).toBeUndefined()
   expect((await $.tool.call(prd)).deny).toBeUndefined()
-  expect((await $.tool.call({ tool: 'Bash', command: 'printf x >> docs/product/slots.md', agentId: 'po-1' })).deny).toBeUndefined()
   expect((await $.tool.call({ tool: 'Bash', command: 'printf x >> docs/product/slots.md' })).deny).toBeUndefined()
   // The link's target outside the doc folders is still code.
-  expect((await $.tool.call({ tool: 'Write', file_path: '/repo/product/../src/a.ts', content: 'x', agentId: 'po-1' })).deny).toContain("doesn't edit")
-  expect(ran).toEqual(['printf x >> docs/product/slots.md', 'printf x >> docs/product/slots.md'])
+  expect((await $.tool.call({ tool: 'Write', file_path: '/repo/product/../src/a.ts', content: 'x' })).deny).toContain('no approved plan')
+  // A reviewer edits neither, link or not.
+  expect((await $.tool.call({ ...prd, agentId: 'po-1' })).deny).toContain("doesn't edit")
+  expect((await $.tool.call({ tool: 'Bash', command: 'printf x >> docs/product/slots.md', agentId: 'po-1' })).deny).toContain("doesn't edit")
+  expect(ran).toEqual(['printf x >> docs/product/slots.md'])
 })
 
 test('in a linked worktree, the doc folders, the plan and the guard are the worktree own, not the main checkout', async ($, on) => {
@@ -1281,10 +1285,11 @@ test('in a linked worktree, the doc folders, the plan and the guard are the work
   await $.session.start({ cwd: tree, surface: 'desktop', isInteractive: true })
   await $.tool.call({ tool: 'mcp__foundry__batch_start', title: 'T', issues: [12] })
 
-  // An author writes the worktree's docs, and only those.
+  // The oversight agent writes the worktree's docs; a reviewer edits nothing in the worktree.
   const prd = { tool: 'Write', file_path: `${tree}/docs/product/slots.md`, content: '# Slots' } as const
-  expect((await $.tool.call({ ...prd, agentId: 'po-1' })).deny).toBeUndefined()
-  expect((await $.tool.call({ tool: 'Bash', command: 'printf x >> docs/design/slots.md', agentId: 'po-1' })).deny).toBeUndefined()
+  expect((await $.tool.call(prd)).deny).toBeUndefined()
+  expect((await $.tool.call({ tool: 'Bash', command: 'printf x >> docs/design/slots.md' })).deny).toBeUndefined()
+  expect((await $.tool.call({ ...prd, agentId: 'po-1' })).deny).toContain("doesn't edit")
   expect((await $.tool.call({ tool: 'Write', file_path: `${tree}/src/slot.rs`, content: 'x', agentId: 'po-1' })).deny).toContain("doesn't edit")
   // The worktree's code is held for the oversight agent too: its path has a .claude/ folder only above the root.
   expect((await $.tool.call({ tool: 'Write', file_path: `${tree}/src/slot.rs`, content: 'x' })).deny).toContain('no approved plan')

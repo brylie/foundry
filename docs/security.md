@@ -37,7 +37,7 @@ Each stage holds back the steps that belong to a later one (see [the stages](how
 - **Every route to a file.** Edits are judged by their real path, with symbolic links resolved, so a link inside a doc folder can't carry a write into the code. The guard also reads shell writes: redirections, `tee`, `sed -i`, `cp`, `mv` and `rm`.
   - `$PWD` resolves to the session's folder.
   - A target it can't place (another variable, `~`, a command substitution) is held like a write into the repository.
-- **Reviewers stay reviewers.** A Foundry reviewer agent may edit only the plan-loop doc folders, and only while the batch is planning. It never commits, pushes or touches code.
+- **Reviewers stay reviewers.** A Foundry reviewer agent never edits the repository, in any stage, the plan-loop doc folders included, and never commits or pushes. Only the oversight agent edits.
 - **Merging.** `gh pr merge` is always refused: the merge is yours.
 
 ## Who can decide

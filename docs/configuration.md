@@ -39,9 +39,9 @@ reviewers: [product-owner, usability, accessibility, architecture, security, doc
 max_rounds: 3
 
 # Where the docs live.
-requirements: [docs/product]      # the product owner's
-specifications: [docs/design]     # co-authored with architecture
-decisions: [docs/adr]             # architecture's decision records
+requirements: [docs/product]      # reviewed by the product owner
+specifications: [docs/design]     # reviewed by the product owner and architecture
+decisions: [docs/adr]             # decision records, reviewed by architecture
 user_docs: [README.md, docs/guide, docs/modules]
 ```
 

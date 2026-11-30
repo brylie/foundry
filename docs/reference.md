@@ -10,15 +10,15 @@
 | Agent | Role |
 |---|---|
 | `foundry:oversight` | The coordinator. It runs a batch from intake to merge, spawns the reviewers each round, and stops wherever you decide. Run it as the session's agent with `claude --agent foundry:oversight`, or start the same procedure with `/foundry:begin`. |
-| `foundry:product-owner` | Maintains the requirements, co-authors the specification, and reviews against what each issue asks. |
-| `foundry:architecture` | Co-authors the specification, records decisions, and reviews for correctness, tests and structure. |
+| `foundry:product-owner` | Reviews against what each issue, requirement and spec asks, and reviews the requirements the docs pass writes. |
+| `foundry:architecture` | Reviews for correctness, tests and structure, and reviews the technical design and decision records the docs pass writes. |
 | `foundry:usability` | Reviews what the person using the result sees and does. |
 | `foundry:accessibility` | Reviews keyboard use, focus, screen readers, contrast and motion, against the standard the project follows (often WCAG 2.2 AA). |
 | `foundry:security` | Reviews trust boundaries, untrusted input, secrets and what new dependencies can reach. |
 | `foundry:documentation` | Checks in the plan loop that every affected doc is covered, and in the build loop that each one was updated and matches the code. |
 | `foundry:reviewer` | A general reviewer, for any perspective a repository adds to its `reviewers` list. |
 
-The product owner and architecture write docs during the plan loop's docs pass. Otherwise every reviewer is read-only: the mod refuses a reviewer's edits, commits and pushes.
+One agent edits: the oversight agent writes the plan, the docs and the code, and applies every finding. Every reviewer is read-only, and the oversight agent spawns them all at once, in parallel, at each review step: the mod refuses a reviewer's edits, commits and pushes.
 
 ## Skills
 
