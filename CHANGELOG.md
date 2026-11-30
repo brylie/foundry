@@ -2,7 +2,7 @@
 
 Foundry's notable changes, newest first. Versions follow [Semantic Versioning](https://semver.org/): before 1.0, a minor version can change behaviour.
 
-## Unreleased
+## 0.5.0
 
 One agent edits, and every reviewer only reviews, all at once.
 
