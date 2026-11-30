@@ -39,9 +39,9 @@ reviewers: [product-owner, usability, accessibility, architecture, security, doc
 max_rounds: 3
 
 # Where the docs live.
-requirements: [docs/product]      # the product owner's
-specifications: [docs/design]     # co-authored with architecture
-decisions: [docs/adr]             # architecture's decision records
+requirements: [docs/product]      # reviewed by the product owner
+specifications: [docs/design]     # reviewed by the product owner and architecture
+decisions: [docs/adr]             # decision records, reviewed by architecture
 user_docs: [README.md, docs/guide, docs/modules]
 ```
 
@@ -61,9 +61,9 @@ Foundry needs to know where each kind of documentation lives, because the plan l
 
 | Kind | Written | Looked for, when `foundry.yaml` doesn't say |
 |---|---|---|
-| `requirements` | In the plan loop, by the product owner | `docs/product`, `docs/requirements`, `docs/prd` |
-| `specifications` | In the plan loop, by the product owner and architecture | `docs/design`, `docs/specs`, `docs/specifications`, `docs/spec` |
-| `decisions` | In the plan loop, by architecture | `docs/adr`, `docs/decisions` |
+| `requirements` | In the plan loop, by the oversight agent; the product owner reviews them | `docs/product`, `docs/requirements`, `docs/prd` |
+| `specifications` | In the plan loop, by the oversight agent; the product owner and architecture review them | `docs/design`, `docs/specs`, `docs/specifications`, `docs/spec` |
+| `decisions` | In the plan loop, by the oversight agent; architecture reviews them | `docs/adr`, `docs/decisions` |
 | `user_docs` | In the build loop, with the code | `README.md`, `CHANGELOG.md`, `docs/guide`, `docs/learn`, `docs/modules`, `docs/user`, `docs/manual`, `docs/reference` |
 
 For the first three kinds, the first folder that exists wins; with none, the batch starts the first one listed. For user docs, every one that exists counts.

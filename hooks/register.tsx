@@ -138,7 +138,7 @@ async function batchSettings($: EngineInterface, repo: string, plugin: Settings)
 /**
  * The repository's doc folders: what foundry.yaml names, and for each kind
  * it leaves out, the usual folders that exist in the checkout. A kind with no
- * folder yet gets the first usual one, where its author will start it.
+ * folder yet gets the first usual one, where the oversight agent will start it.
  */
 async function findDocs($: EngineInterface, named: DocFolders): Promise<DocFolders> {
   const root = await repoRoot($)
@@ -1185,7 +1185,7 @@ export const register: Register = (on, options) => {
     const error = (await read($, metaAtom)).errors[key]
     const next =
       saved.stage === 'plan' && saved.waiting === undefined
-        ? `write the plan; run the docs pass (foundry:product-owner updates the requirements, then foundry:architecture the specifications and decisions, both as authors); then spawn one reviewer sub-agent per required perspective (${saved.reviewers.join(', ')}) on the plan and the doc diff, and record each verdict with review_record.`
+        ? `write the plan; run the docs pass yourself (you write the requirements, the specification sections and the decision records: the reviewers only review); then spawn every reviewer sub-agent at once, in parallel, one per required perspective (${saved.reviewers.join(', ')}), on the plan and the doc diff, and record each verdict with review_record.`
         : 'carry on from the stage above.'
 
     return {
@@ -1340,9 +1340,9 @@ export const register: Register = (on, options) => {
     // a link inside a doc folder can't carry a write into the code.
     const root = await realPath($, await repoRoot($))
     const real = path.startsWith('/') ? await realPath($, path) : path
-    // A reviewer sub-agent edits only the plan-loop docs, and only while the batch is planning.
+    // A reviewer sub-agent only reviews: it edits nothing in the repository, in any stage.
     if (isReviewerAgent(await agentType($, str(input['agentId']) || undefined))) {
-      const why = reviewerEditRefusal(isActive(batch) ? batch : undefined, root, real, await realDocFolders($, batch, root))
+      const why = reviewerEditRefusal(root, real)
       if (why) return { deny: why }
     }
     if (!isActive(batch)) return next(e)
@@ -1378,9 +1378,7 @@ export const register: Register = (on, options) => {
         // A target it can't place is never a doc edit: it is checked against no doc folders at all,
         // so however broad a doc folder is, the write is held wherever code is.
         const within = placed === undefined ? [] : folders
-        const why = isReviewer
-          ? reviewerEditRefusal(isActive(batch) ? batch : undefined, root, path, within)
-          : editRefusal(batch as Batch, root, path, within, plan)
+        const why = isReviewer ? reviewerEditRefusal(root, path) : editRefusal(batch as Batch, root, path, within, plan)
         if (why) {
           const where = placed === undefined ? `${target}, which Foundry can't place: name the path literally` : target
 

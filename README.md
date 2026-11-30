@@ -2,16 +2,16 @@
 
 **From GitHub issue to merged pull request, with agents doing the work and you holding the gates.**
 
-[![Version](https://img.shields.io/badge/version-0.4.0-5319e7)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-5319e7)](CHANGELOG.md)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.321%2B-d97757)](https://claude.com/claude-code)
 
-Foundry is a plugin for [Claude Code](https://claude.com/claude-code) that turns a batch of related issues into one reviewed, documented pull request. An oversight agent plans the work, six specialist reviewers check it from every side, and nothing moves to the next stage until you sign off.
+Foundry is a plugin for [Claude Code](https://claude.com/claude-code) that turns a batch of related issues into one reviewed, documented pull request. An oversight agent plans and builds the work, six specialist reviewers check it from every side, in parallel, and nothing moves to the next stage until you sign off.
 
 ## Why Foundry
 
 - **You decide; agents do the work.** You sign off the plan, sign off the implementation, and merge. Sign-off comes only from you: never from a GitHub comment, even one under your account.
-- **Every perspective, every time.** Product owner, usability, accessibility, architecture, security and documentation reviewers all approve the plan and then the code. There's no majority vote, and disagreements come to you.
+- **Every perspective, every time.** Product owner, usability, accessibility, architecture, security and documentation reviewers all approve the plan and then the code. They only review, all at once: one agent makes every change. There's no majority vote, and disagreements come to you.
 - **Documentation first.** Requirements, specification and decision records are written and reviewed before any code. User docs change in the same commits as the code they describe.
 - **Gates the agent can't skip.** The Foundry mod enforces each stage inside Claude Code. Edits, commits, pushes and pull requests wait until their stage allows them.
 - **Visible at a glance.** A side panel shows every batch as a card: its stage, its round, each reviewer's verdict, tests and CI, and a clear alert whenever something waits on you.
@@ -30,9 +30,9 @@ flowchart LR
 ```
 
 1. **Intake** picks triaged issues from the current milestone, ordered by your project board's Priority and Size, and groups related ones into a batch.
-2. **The plan loop** writes the plan and its docs. The reviewers review them together until every one approves.
+2. **The plan loop** writes the plan and its docs. The reviewers review them together, in parallel, until every one approves.
 3. **You sign off** the plan.
-4. **The build loop** implements, tests and updates the docs. The reviewers review it until every one approves.
+4. **The build loop** implements, tests and updates the docs. The reviewers review it, in parallel, until every one approves.
 5. **You sign off** the implementation.
 6. **The ship gates** open the pull request and wait until CI is green and nothing your online reviewers, such as CodeRabbit, raised is still open. A failure or a change request sends the work back to the build loop.
 

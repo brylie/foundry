@@ -217,16 +217,16 @@ export function isReviewerAgent(type: string | undefined): boolean {
 }
 
 /**
- * Why a reviewer sub-agent may not make this edit. Reviewers judge, they
- * do not build: the product owner and architecture co-author the plan-loop
- * docs while the batch is planning, and no reviewer edits anything else.
+ * Why a reviewer sub-agent may not make this edit. One agent edits: the
+ * oversight agent writes the plan, the plan-loop docs and the code, and
+ * every reviewer only reviews. So no reviewer edits anything in the
+ * repository, in any stage; its own notes outside it are its own business.
  */
-export function reviewerEditRefusal(batch: Batch | undefined, root: string, path: string, folders?: string[]): string | undefined {
+export function reviewerEditRefusal(root: string, path: string): string | undefined {
   // A path that isn't absolute can't be placed, so it is judged as one inside the repository.
   if (path.startsWith('/') && !isInside(root, path)) return undefined
-  if (batch !== undefined && batch.stage === 'plan' && batch.waiting === undefined && isPlanDoc(batch, root, path, folders)) return undefined
 
-  return "Foundry: a reviewer agent doesn't edit the repository. In the plan loop the product owner and architecture may edit only the requirements, specification and decision docs; everything else is the oversight agent's to change."
+  return "Foundry: a reviewer agent doesn't edit the repository. It reviews and reports its findings; the oversight agent makes every change, the requirements, specification and decision docs included."
 }
 
 // ---------------------------------------------------------------------------

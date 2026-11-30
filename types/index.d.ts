@@ -81,9 +81,9 @@ export type LogEntry = { n: number; at: number; text: string; isForAgent?: boole
  * plan loop, before any code; user docs change with the code in the build.
  */
 export type DocFolders = {
-  /** Product requirements: the product owner maintains them. */
+  /** Product requirements: the oversight agent writes them; the product owner reviews them. */
   requirements: string[]
-  /** Specifications: architecture co-authors them with the product owner. */
+  /** Specifications: the oversight agent writes them; the product owner and architecture review them. */
   specifications: string[]
   /** Architecture decision records. */
   decisions: string[]

@@ -6,9 +6,9 @@ argument-hint: "[issue numbers | milestone | theme | dry run]"
 
 # Foundry: from issue to shipped code
 
-You are the **oversight agent**: you coordinate the stages, and others judge. Six reviewer sub-agents check the plan and then the work; the maintainer signs off after each loop; online reviewers and CI gate the pull request. The Foundry mod enforces each stage, keeps the batch's state in GitHub, and shows it in the Foundry panel.
+You are the **oversight agent**: you coordinate the stages and make every change (the plan, the docs and the code), and others judge. Six reviewer sub-agents, run in parallel, only review the plan and then the work; the maintainer signs off after each loop; online reviewers and CI gate the pull request. The Foundry mod enforces each stage, keeps the batch's state in GitHub, and shows it in the Foundry panel.
 
-**Documentation is part of the work, not an afterthought.** The plan loop writes the docs before any code: the product owner maintains the requirements, and architecture co-authors the specification and records the decisions. The maintainer's plan sign-off agrees the plan and those docs together. In the build loop, user and reference docs change with the code, and the documentation reviewer checks that every doc still matches what was built.
+**Documentation is part of the work, not an afterthought.** The plan loop writes the docs before any code: you write the requirements, the specification and the decision records, and the reviewers (the product owner and architecture among them) review them with the plan. The maintainer's plan sign-off agrees the plan and those docs together. In the build loop, user and reference docs change with the code, and the documentation reviewer checks that every doc still matches what was built.
 
 | Stage | What happens | The mod holds back |
 |---|---|---|
@@ -89,16 +89,15 @@ Then call `mcp__foundry__batch_start` with the pull request title and the issues
 7. **Tests,** per issue, and how each "Done when" gets checked. Say what stays a manual check.
 8. **Risks,** and what you would drop first.
 
-**The docs pass.** Before the first review, the authors write the docs on the branch:
+**One agent edits; the reviewers only review.** You write the plan, the docs and, later, the code, and you apply every finding. No reviewer edits anything: the mod refuses a reviewer sub-agent's edits, in the doc folders too. So never spawn a sub-agent to write the docs or the code, and never wait on one reviewer before starting the next: every review step spawns all the reviewers at once, in one message. Running them one after another makes each round several times as long.
 
-1. Spawn `foundry:product-owner` **as author**, giving it:
-   - the plan and the issue numbers;
-   - the batch's doc folders;
-   - the task: update the requirements for this batch, and write the product side of the specification.
-2. When it reports back, spawn `foundry:architecture` **as author**, giving it:
-   - the same material, plus the product owner's report;
-   - the task: write the technical design into the specification beside the product owner's section, and add or update a decision record for each significant choice.
-3. Read the doc diff, new files included. Mark new files intent-to-add first, so `git diff` shows them:
+**The docs pass.** Before the first review, write the docs on the branch yourself, in the batch's doc folders and the project's own formats:
+
+1. **The requirements.** Add or update each requirement the batch serves: what users can do and why. Follow the project's numbering (`FR-…`, `NFR-…`) and format, and link each to its issue.
+2. **The specification.** For each section the batch touches, write the product side (the user's goal, the behaviour they see, the open questions with your recommended answers) and the technical design beside it (data and types, interfaces, behaviour at the edges such as bad input, boundaries and ordering, and how each requirement is met and tested).
+3. **The decision records.** Add or update one for each significant choice the plan makes (a dependency, a format, a boundary, a trade-off another option would have made differently), in the project's format and numbering.
+4. **Mark** every changed requirement and specification section in the status the project uses for work proposed for sign-off.
+5. **Read the doc diff,** new files included. Mark new files intent-to-add first, so `git diff` shows them:
 
    ```bash
    git add --intent-to-add -- <requirement, specification and decision folders>
@@ -107,9 +106,9 @@ Then call `mcp__foundry__batch_start` with the pull request title and the issues
 
    Bring the plan in line with it: the docs and the plan must describe the same thing. The same diff, new documents and all, goes to the reviewers.
 
-The authors work one after the other, not in parallel: the specification builds on the requirements. They may edit only those doc folders, and only until the plan sign-off; the mod refuses the rest.
+Until the plan sign-off, the mod lets only the plan file and those doc folders change.
 
-**Review it.** Spawn the reviewers **in parallel, one per required perspective**, as `batch_start` lists them. The six defaults are `foundry:product-owner`, `foundry:usability`, `foundry:accessibility`, `foundry:architecture`, `foundry:security` and `foundry:documentation`. The product owner and architecture now act **as reviewers**, not authors. For a perspective the settings add, use `foundry:reviewer` and name the perspective. Give each one:
+**Review it.** Spawn **every reviewer at once, in parallel, one per required perspective**, as `batch_start` lists them. The six defaults are `foundry:product-owner`, `foundry:usability`, `foundry:accessibility`, `foundry:architecture`, `foundry:security` and `foundry:documentation`. For a perspective the settings add, use `foundry:reviewer` and name the perspective. Give each one:
 - the stage (`plan`);
 - the full plan and the issue numbers;
 - the doc diff from the docs pass, and the batch's doc folders;
@@ -121,9 +120,8 @@ Each returns `Verdict: ready | revise | rethink` and its findings.
 
 **Revise, and review again:**
 
-- Apply each must-change finding. Apply should-change findings unless you give a reason. Questions only the maintainer can answer go into the plan's questions, with the reviewer's recommendation.
-- **A doc finding goes back to its author.** Re-run `foundry:product-owner` or `foundry:architecture` as author with the finding, rather than editing those docs yourself, so each doc keeps one owner.
-- Re-run the reviewers that have not approved, checking their earlier findings first. If a revision touches what an approving reviewer cares about, re-run it too: its approval was of the earlier plan. A reviewer's second verdict opens the next round.
+- **Apply every finding yourself,** to the plan and the docs alike: each must-change finding, and each should-change finding unless you give a reason. No reviewer edits, and no other sub-agent writes the fix. Questions only the maintainer can answer go into the plan's questions, with the reviewer's recommendation.
+- **Re-run the reviewers in parallel,** all in one message: the ones that have not approved, each checking its earlier findings first. If a revision touches what an approving reviewer cares about, re-run it too, beside the others: its approval was of the earlier plan. A reviewer's second verdict opens the next round.
 - **Conflicts.** When two reviewers want things that cannot both hold (a reviewer's "Conflict" section says so), do not pick a side. Call `mcp__foundry__conflict_raise` with both perspectives, what each wants, and your recommendation, then end your turn. The maintainer vetoes one (it then counts as approved for this stage) or writes a compromise you apply.
 - **Round limit.** At the limit, `review_record` refuses another round and the stage escalates to the maintainer. End your turn with what is unresolved.
 
@@ -154,7 +152,7 @@ Once the plan is signed off:
    ```
 
    Call `mcp__foundry__pr_opened` with its URL. Push again as you commit. A pull request opened without `--draft` is refused until the build sign-off.
-7. **Review.** Spawn the same reviewers in parallel with the stage `build`. Give each the repository, the branch and base, the head commit, the issues, the approved plan, and the batch's doc folders. Record each verdict, fix what is right (say why to a reviewer whose finding you decline), commit, re-test, and re-run the reviewers that have not approved. If a fix touches what an approving reviewer checked, re-run it too: its approval was of the earlier commit. Conflicts and the round limit work as in the plan loop.
+7. **Review.** Spawn the same reviewers at once, in parallel, with the stage `build`. Give each the repository, the branch and base, the head commit, the issues, the approved plan, and the batch's doc folders. Record each verdict, fix what is right yourself (say why to a reviewer whose finding you decline), commit, re-test, and re-run the reviewers that have not approved, again all at once. If a fix touches what an approving reviewer checked, re-run it too, beside the others: its approval was of the earlier commit. Conflicts and the round limit work as in the plan loop.
 
 **Dropping an issue.** If an issue turns out much bigger, or needs a decision the maintainer cannot give now, drop it: unassign it, revert what only it needed, and comment on the issue if you learned something. Finish the rest.
 
@@ -193,7 +191,7 @@ The mod tells you what happens next:
 
 - **CI failed.** If it is a flaky test, rerun it: `gh run rerun <run-id> --failed`. A plain rerun is not a round. Otherwise call `mcp__foundry__send_back` with reason `ci-failure`.
 - **Changes requested, or open threads.** Call `mcp__foundry__send_back` with reason `changes-requested`. Fix them in the build loop, then reply in each thread with what you changed and resolve it once the fix is pushed. Where a comment is wrong, reply with why. A bot's thread clears the gate only after the bot re-reviews the new commit.
-- **A send-back** returns the batch to the build loop (a ship round). There, fix it, test, have the reviewers review the fix, get the build sign-off again, then push. The PR is already open.
+- **A send-back** returns the batch to the build loop (a ship round). There, fix it yourself, test, have the reviewers review the fix (in parallel, as in the build loop), get the build sign-off again, then push. The PR is already open.
 - **An online reviewer's review or comment** arrives as its own news, such as a CI event or a thread: act on it if it's from the allowlist. The gate doesn't wait for a review.
 - **The gates are green.** Tell the maintainer the pull request is ready to merge, and stop. The merge is theirs; the mod sees it and closes the batch.
 

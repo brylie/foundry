@@ -99,20 +99,21 @@ describe('docs first', () => {
     expect(editRefusal(at('plan'), '/repo', '/repo/docs/productivity.md')).toContain('no approved plan')
   })
 
-  test('a reviewer agent edits only the plan-loop docs, and only while the batch is planning', async () => {
+  test('a reviewer agent never edits the repository, the plan-loop docs included', async () => {
     expect(isReviewerAgent('foundry:product-owner')).toBe(true)
+    expect(isReviewerAgent('foundry:architecture')).toBe(true)
     expect(isReviewerAgent('foundry:oversight')).toBe(false)
     expect(isReviewerAgent('general-purpose')).toBe(false)
 
-    expect(reviewerEditRefusal(at('plan'), '/repo', '/repo/docs/product/requirements.md')).toBeUndefined()
-    expect(reviewerEditRefusal(at('plan'), '/repo', '/repo/src/slot.rs')).toContain("doesn't edit the repository")
-    expect(reviewerEditRefusal(at('build'), '/repo', '/repo/docs/design/sub-patches.md')).toContain("doesn't edit the repository")
-    const signoff = at('plan', { waiting: { kind: 'signoff', summary: 's', at: 1 } })
-    expect(reviewerEditRefusal(signoff, '/repo', '/repo/docs/product/requirements.md')).toContain("doesn't edit the repository")
+    // The oversight agent writes the requirements, specifications and decisions; the reviewers only review them.
+    expect(reviewerEditRefusal('/repo', '/repo/docs/product/requirements.md')).toContain("doesn't edit the repository")
+    expect(reviewerEditRefusal('/repo', '/repo/docs/adr/0042-slots.md')).toContain("doesn't edit the repository")
+    expect(reviewerEditRefusal('/repo', '/repo/docs/plans/12.md')).toContain("doesn't edit the repository")
+    expect(reviewerEditRefusal('/repo', '/repo/src/slot.rs')).toContain("doesn't edit the repository")
     // Its own notes outside the repository are its own business.
-    expect(reviewerEditRefusal(at('build'), '/repo', '/tmp/review-notes.md')).toBeUndefined()
+    expect(reviewerEditRefusal('/repo', '/tmp/review-notes.md')).toBeUndefined()
     // A path it can't place is judged as one inside the repository.
-    expect(reviewerEditRefusal(at('build'), '/repo', 'src/slot.rs')).toContain("doesn't edit the repository")
+    expect(reviewerEditRefusal('/repo', 'src/slot.rs')).toContain("doesn't edit the repository")
   })
 
   test('a write the guard cannot place is held even when a doc folder is as broad as the root', async () => {
@@ -121,7 +122,7 @@ describe('docs first', () => {
     // Checked against doc folders, the root-wide folder would let it through: so it is checked against none.
     expect(editRefusal(broad, '/repo', unplaced)).toBeUndefined()
     expect(editRefusal(broad, '/repo', unplaced, [])).toContain('no approved plan')
-    expect(reviewerEditRefusal(broad, '/repo', unplaced, [])).toContain("doesn't edit the repository")
+    expect(reviewerEditRefusal('/repo', unplaced)).toContain("doesn't edit the repository")
   })
 
   test('$PWD is placed; any other variable, ~ or a substitution is not', async () => {
