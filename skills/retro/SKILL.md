@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Run a retrospective on recently completed work and turn what was left behind into well-formed GitHub issues: follow-up tasks, bugs found along the way, out-of-scope items, refactoring and tech debt, docs gaps, open spec questions. Manual checks go on one Manual QA issue per milestone, never on issues of their own. Each issue gets a priority, size, labels (including "good first issue", "help wanted", and "hacktoberfest" where they fit), milestone, and project fields. Use this whenever the user asks for a retro, a wrap-up, "what's left", "add follow-ups to the backlog", "file issues for the loose ends", "what did we skip", or wants recently merged PRs, a branch, or the current session's work mined for next steps, even if they don't say "retro".
+description: Run a retrospective on recently completed work and turn what was left behind into well-formed GitHub issues: follow-up tasks, bugs found along the way, out-of-scope items, refactoring and tech debt, docs gaps, open spec questions. Manual checks go on one Manual QA issue per milestone, never on issues of their own. Each issue gets a priority, size, labels (including "good first issue", "help wanted", and "hacktoberfest" where they fit and the repository has them), milestone, and project fields. Use this whenever the user asks for a retro, a wrap-up, "what's left", "add follow-ups to the backlog", "file issues for the loose ends", "what did we skip", or wants recently merged PRs, a branch, or the current session's work mined for next steps, even if they don't say "retro".
 ---
 
 # Retro: turn finished work into a good backlog
@@ -80,9 +80,9 @@ Use only labels, milestones, and field options that exist. Map your judgment ont
 - **L:** about a week, several components.
 - **XL:** too big for one issue. Split it, or make it an umbrella with sub-issues.
 
-**good first issue:** self-contained, size XS or S, with a clear "done when", no design decision to make, and an existing pattern in the code to copy.
+**good first issue:** only if the repository has the label (a project closed to outside contributions removes it). Self-contained, size XS or S, with a clear "done when", no design decision to make, and an existing pattern in the code to copy.
 
-**help wanted:** well specified and open to outside contributors, even if larger or needing domain knowledge. Not for decisions only the maintainer can make.
+**help wanted:** only if the repository has the label. Well specified and open to outside contributors, even if larger or needing domain knowledge. Not for decisions only the maintainer can make.
 
 **hacktoberfest:** only in October (check today's date), only if the label exists, and only on issues that are also good first issue or help wanted. *Why:* the label invites event participants, so it should only go on work they can actually pick up, during the event.
 
